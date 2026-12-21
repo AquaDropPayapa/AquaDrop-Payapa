@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaDrop | Mineral Water Ordering</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3faff;color:#17354a}
+header{background:#087fc4;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:bold}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:bold}
+nav button{background:#ffffff;color:#075985}
+.primary{background:#087fc4;color:white}
+.hero{text-align:center;padding:65px 20px;background:linear-gradient(135deg,#d9f3ff,#fff)}
+.hero h1{font-size:42px;color:#075985;margin:10px}
+.hero p{color:#527083}
+.container{max-width:1050px;margin:auto;padding:30px 20px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:white;padding:20px;border-radius:14px;box-shadow:0 3px 15px #0001}
+.product-icon{font-size:55px;text-align:center;background:#e6f7ff;padding:20px;border-radius:10px}
+.price{font-size:22px;font-weight:bold;color:#087fc4}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbdce7;border-radius:8px}
+.panel{display:none}
+.panel.active{display:block}
+.auth{max-width:430px;margin:30px auto}
+table{width:100%;border-collapse:collapse;background:white}
+td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+footer{background:#075985;color:white;text-align:center;padding:25px}
+.badge{background:#e5f6ed;color:#08764f;padding:5px 9px;border-radius:20px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">💧 AquaDrop</div>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('login')">Login</button>
+<button onclick="show('signup')">Sign Up</button>
+<button onclick="show('store')">Store</button>
+<button onclick="show('admin')">Admin</button>
+</nav>
+</header>
+
+<section id="home" class="panel active">
+<div class="hero">
+<h1>Pure Water, Delivered!</h1>
+<p>Order your mineral water anytime, anywhere.</p>
+<button class="primary" onclick="show('products')">Order Now</button>
+</div>
+<div class="container">
+<h2>Our Products</h2>
+<div class="products" id="productList"></div>
+</div>
+</section>
+
+<section id="products" class="panel">
+<div class="container">
+<h2>Place Your Order</h2>
+<div class="card">
+<label>Choose Product</label>
+<select id="product"></select>
+<label>Quantity</label>
+<input id="quantity" type="number" min="1" value="1">
+<label>Delivery Address</label>
+<input id="address" placeholder="Complete delivery address">
+<button class="primary" onclick="placeOrder()">Submit Order</button>
+</div>
+</div>
+</section>
+
+<section id="login" class="panel">
+<div class="container auth card">
+<h2>Customer Login</h2>
+<form onsubmit="login(event)">
+<label>Email</label>
+<input id="email" type="email" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button class="primary">Login</button>
+</form>
+<p>Don't have an account? <button onclick="show('signup')">Sign Up</button></p>
+</div>
+</section>
+
+<section id="signup" class="panel">
+<div class="container auth card">
+<h2>Customer Registration</h2>
+<form onsubmit="signup(event)">
+<label>Full Name</label>
+<input id="name" required>
+<label>Mobile Number</label>
+<input id="phone" required>
+<label>Email</label>
+<input id="newEmail" type="email" required>
+<label>Password</label>
+<input id="newPassword" type="password" required minlength="6">
+<button class="primary">Create Account</button>
+</form>
+</div>
+</section>
+
+<section id="customer" class="panel">
+<div class="container">
+<h2>Welcome, <span id="customerName"></span></h2>
+<button onclick="show('products')" class="primary">Order Water</button>
+<button onclick="logout()">Logout</button>
+<h3>My Orders</h3>
+<div id="myOrders"></div>
+</div>
+</section>
+
+<section id="store" class="panel">
+<div class="container">
+<h2>Store Dashboard</h2>
+<div class="card">
+<p>Demo Store Login</p>
+<input id="storeEmail" placeholder="store@aquadrop.demo">
+<input id="storePassword" type="password" placeholder="Password">
+<button class="primary" onclick="storeLogin()">Login Store</button>
+</div>
+<div id="storeArea" style="display:none">
+<h3>Customer Orders</h3>
+<div id="storeOrders"></div>
+<h3>Add Product</h3>
+<input id="productName" placeholder="Product name">
+<input id="productPrice" type="number" placeholder="Price">
+<button class="primary" onclick="addProduct()">Add Product</button>
+</div>
+</div>
+</section>
+
+<section id="admin" class="panel">
+<div class="container">
+<h2>Admin Dashboard</h2>
+<div class="card">
+<input id="adminEmail" placeholder="admin@aquadrop.demo">
+<input id="adminPassword" type="password" placeholder="Password">
+<button class="primary" onclick="adminLogin()">Admin Login</button>
+</div>
+<div id="adminArea" style="display:none">
+<h3>System Overview</h3>
+<p>Total Customers: <b id="totalCustomers">0</b></p>
+<p>Total Orders: <b id="totalOrders">0</b></p>
+<p>Total Sales: <b id="totalSales">₱0</b></p>
+<div id="allOrders"></div>
+</div>
+</div>
+</section>
+
+<footer>
+© 2026 AquaDrop Mineral Water Ordering
+</footer>
+
+<script>
+let users=JSON.parse(localStorage.getItem("users")||"[]");
+let orders=JSON.parse(localStorage.getItem("orders")||"[]");
+let products=JSON.parse(localStorage.getItem("products")||"null")||[
+{id:1,name:"5 Gallon Water Refill",price:35},
+{id:2,name:"1 Gallon Purified Water",price:25},
+{id:3,name:"350ml Bottled Water",price:15}
+];
+let currentUser=null;
+
+function save(){
+localStorage.setItem("users",JSON.stringify(users));
+localStorage.setItem("orders",JSON.stringify(orders));
+localStorage.setItem("products",JSON.stringify(products));
+}
+
+function show(id){
+document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="customer")renderCustomer();
+if(id==="store")renderStore();
+if(id==="admin")renderAdmin();
+window.scrollTo(0,0);
+}
+
+function renderProducts(){
+productList.innerHTML=products.map(p=>`
+<div class="card">
+<div class="product-icon">💧</div>
+<h3>${p.name}</h3>
+<p class="price">₱${p.price}</p>
+<button class="primary" onclick="selectProduct(${p.id})">Order Now</button>
+</div>`).join("");
+product.innerHTML=products.map(p=>`
+<option value="${p.id}">${p.name} - ₱${p.price}</option>`).join("");
+}
+
+function selectProduct(id){
+if(!currentUser){show("login");return}
+show("products");
+product.value=id;
+}
+
+function signup(e){
+e.preventDefault();
+if(users.some(u=>u.email===newEmail.value)){
+alert("Email already registered");
+return;
+}
+let user={
+name:name.value,
+phone:phone.value,
+email:newEmail.value,
+password:newPassword.value
+};
+users.push(user);
+save();
+currentUser=user;
+alert("Registration successful!");
+show("customer");
+}
+
+function login(e){
+e.preventDefault();
+let user=users.find(u=>u.email===email.value&&u.password===password.value);
+if(!user){alert("Invalid login details");return}
+currentUser=user;
+show("customer");
+}
+
+function logout(){
+currentUser=null;
+show("home");
+}
+
+function placeOrder(){
+if(!currentUser){show("login");return}
+let p=products.find(x=>x.id==product.value);
+let q=Number(quantity.value);
+if(!p||q<1||!address.value.trim()){
+alert("Please complete order details");
+return;
+}
+orders.push({
+id:Date.now(),
+customer:currentUser.name,
+email:currentUser.email,
+product:p.name,
+quantity:q,
+total:p.price*q,
+address:address.value,
+status:"Pending"
+});
+save();
+alert("Order submitted successfully!");
+show("customer");
+}
+
+function renderCustomer(){
+customerName.textContent=currentUser.name;
+let mine=orders.filter(o=>o.email===currentUser.email);
+myOrders.innerHTML=mine.map(o=>`
+<div class="card">
+<h3>${o.product}</h3>
+<p>Quantity: ${o.quantity}</p>
+<p>Total: ₱${o.total}</p>
+<p>Status: <span class="badge">${o.status}</span></p>
+</div>`).join("")||"No orders yet.";
+}
+
+function storeLogin(){
+if(storeEmail.value!=="store@aquadrop.demo"||storePassword.value!=="store123"){
+alert("Invalid store login");return;
+}
+storeArea.style.display="block";
+renderStore();
+}
+
+function renderStore(){
+storeOrders.innerHTML=orders.map(o=>`
+<div class="card">
+<h3>${o.customer}</h3>
+<p>${o.product} × ${o.quantity}</p>
+<p>₱${o.total}</p>
+<p>${o.address}</p>
+<select onchange="updateStatus(${o.id},this.value)">
+${["Pending","Accepted","Preparing","Out for delivery","Delivered","Cancelled"].map(s=>
+`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+</select>
+</div>`).join("")||"No orders yet.";
+}
+
+function updateStatus(id,status){
+let o=orders.find(x=>x.id===id);
+if(o)o.status=status;
+save();
+renderStore();
+}
+
+function addProduct(){
+let n=productName.value;
+let p=Number(productPrice.value);
+if(!n||p<=0){alert("Enter product and price");return}
+products.push({id:Date.now(),name:n,price:p});
+save();
+renderProducts();
+renderStore();
+alert("Product added");
+}
+
+function adminLogin(){
+if(adminEmail.value!=="admin@aquadrop.demo"||adminPassword.value!=="admin123"){
+alert("Invalid admin login");return;
+}
+adminArea.style.display="block";
+renderAdmin();
+}
+
+function renderAdmin(){
+totalCustomers.textContent=users.length;
+totalOrders.textContent=orders.length;
+totalSales.textContent="₱"+orders.filter(o=>o.status!=="Cancelled").reduce((a,o)=>a+o.total,0);
+allOrders.innerHTML=orders.map(o=>`
+<div class="card">
+<b>${o.customer}</b>
+<p>${o.product} × ${o.quantity}</p>
+<p>₱${o.total} | ${o.status}</p>
+</div>`).join("")||"No orders yet.";
+}
+
+renderProducts();
+</script>
+</body>
+</html>
