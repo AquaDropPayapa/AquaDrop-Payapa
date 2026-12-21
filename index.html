@@ -213,32 +213,63 @@ window.startOrder = startOrder;
 $("signupForm").addEventListener("submit", async e => {
   e.preventDefault();
   clearMessage("signupMessage");
+
   const name = $("name").value.trim();
   const phone = $("phone").value.trim();
   const email = $("newEmail").value.trim();
   const password = $("newPassword").value;
-  if (!name || !phone) return message("signupMessage","Please enter your name and mobile number.");
+  if (!name || !phone) {
+    return message("signupMessage","Please enter your name and mobile number.");
+  }
+
   const btn = $("signupButton");
-  btn.disabled = true; btn.textContent = "Creating account...";
+  btn.disabled = true;
+  btn.textContent = "Creating account...";
+
+  let createdUser = null;
   try {
+    // First create the account in Firebase Authentication.
     const credential = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(credential.user, {displayName:name});
-    await setDoc(doc(db, "users", credential.user.uid), {
-      uid: credential.user.uid,
-      name,
-      phone,
-      email,
-      role: "customer",
-      createdAt: serverTimestamp()
-    });
-    message("signupMessage","Account created successfully! You are now logged in.","success");
-    $("signupForm").reset();
+    createdUser = credential.user;
+    currentUser = createdUser;
+
+    // Update the Firebase Auth display name.
+    try {
+      await updateProfile(createdUser, { displayName: name });
+    } catch (profileError) {
+      console.error("Could not update Auth display name:", profileError);
+    }
+
+    // Save customer details separately in Firestore.
+    try {
+      await setDoc(doc(db, "users", createdUser.uid), {
+        uid: createdUser.uid,
+        name,
+        phone,
+        email,
+        role: "customer",
+        createdAt: serverTimestamp()
+      });
+      $("signupForm").reset();
+      message("signupMessage","Account created successfully and customer profile saved. You are now logged in.","success");
+    } catch (dbError) {
+      console.error("Auth account created, but Firestore profile save failed:", dbError);
+      $("signupForm").reset();
+      message("signupMessage",
+        "Your Firebase login account WAS created. You should now see " + email +
+        " in Firebase Authentication > Users. However, the customer profile could not be saved to Firestore. Error: " +
+        (dbError.code || dbError.message || "unknown Firestore error"),
+        "error");
+    }
     show("customer");
   } catch (error) {
     console.error("AquaDrop registration error:", error);
-    message("signupMessage", friendlyError(error));
+    message("signupMessage", friendlyError(error) +
+      "\\nError code: " + (error.code || "not provided") +
+      "\\nCheck Firebase Authentication > Sign-in method and make sure Email/Password is enabled.");
   } finally {
-    btn.disabled = false; btn.textContent = "Create Account";
+    btn.disabled = false;
+    btn.textContent = "Create Account";
   }
 });
 
