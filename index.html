@@ -5,32 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AquaDrop | Mineral Water Ordering</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3faff;color:#17354a}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3faff;color:#17354a}
 header{background:#087fc4;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:24px;font-weight:bold}
-nav{display:flex;gap:8px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:bold}nav{display:flex;gap:8px;flex-wrap:wrap}
 button{border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:bold}
-nav button{background:#fff;color:#075985}
-.primary{background:#087fc4;color:white}
+nav button{background:#fff;color:#075985}.primary{background:#087fc4;color:white}
+.danger{background:#b42318;color:white}.secondary{background:#e5f3fb;color:#075985}
 .hero{text-align:center;padding:65px 20px;background:linear-gradient(135deg,#d9f3ff,#fff)}
-.hero h1{font-size:clamp(30px,6vw,42px);color:#075985;margin:10px}
-.hero p{color:#527083}
-.container{max-width:1050px;margin:auto;padding:30px 20px}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.hero h1{font-size:clamp(30px,6vw,42px);color:#075985;margin:10px}.hero p{color:#527083}
+.container{max-width:1100px;margin:auto;padding:30px 20px}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .card{background:white;padding:20px;border-radius:14px;box-shadow:0 3px 15px #0001;margin-bottom:16px}
 .product-icon{font-size:55px;text-align:center;background:#e6f7ff;padding:20px;border-radius:10px}
-.price{font-size:22px;font-weight:bold;color:#087fc4}
-input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbdce7;border-radius:8px}
-.panel{display:none}.panel.active{display:block}
-.auth{max-width:430px;margin:30px auto}
+.price{font-size:22px;font-weight:bold;color:#087fc4}input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbdce7;border-radius:8px}
+textarea{min-height:80px}.panel{display:none}.panel.active{display:block}.auth{max-width:430px;margin:30px auto}
 footer{background:#075985;color:white;text-align:center;padding:25px;margin-top:30px}
 .badge{background:#e5f6ed;color:#08764f;padding:5px 9px;border-radius:20px}
-.muted{color:#61798a;font-size:14px}
-.notice{padding:12px;border-radius:8px;background:#e8f5ff;margin:12px 0;white-space:pre-wrap}
+.muted{color:#61798a;font-size:14px}.notice{padding:12px;border-radius:8px;background:#e8f5ff;margin:12px 0;white-space:pre-wrap}
 .error{background:#fff0f0;color:#a32121}.success{background:#e8f8ef;color:#126b3a}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row button{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:#e8f5ff;padding:18px;border-radius:12px}.stat strong{display:block;font-size:25px;color:#087fc4;margin-top:6px}
+table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:10px;border-bottom:1px solid #e1ebf1;vertical-align:top}
+.table-wrap{overflow-x:auto}.small{font-size:13px}.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -40,377 +36,224 @@ footer{background:#075985;color:white;text-align:center;padding:25px;margin-top:
     <button onclick="show('home')">Home</button>
     <button id="loginNav" onclick="show('login')">Login</button>
     <button id="signupNav" onclick="show('signup')">Sign Up</button>
-    <button id="accountNav" style="display:none" onclick="show('customer')">My Account</button>
-    <button id="logoutNav" style="display:none" onclick="logout()">Logout</button>
+    <button id="accountNav" class="hidden" onclick="show('customer')">My Account</button>
+    <button id="storeNav" class="hidden" onclick="show('store')">Store</button>
+    <button id="adminNav" class="hidden" onclick="show('admin')">Admin</button>
+    <button id="logoutNav" class="hidden" onclick="logout()">Logout</button>
   </nav>
 </header>
 
 <section id="home" class="panel active">
-  <div class="hero">
-    <h1>Pure Water, Delivered!</h1>
-    <p>Order your mineral water anytime, anywhere.</p>
-    <button class="primary" onclick="startOrder()">Order Now</button>
-  </div>
-  <div class="container">
-    <h2>Our Products</h2>
-    <div class="products" id="productList"></div>
-  </div>
+  <div class="hero"><h1>Pure Water, Delivered!</h1><p>Order your mineral water anytime, anywhere.</p>
+  <button class="primary" onclick="startOrder()">Order Now</button></div>
+  <div class="container"><h2>Our Products</h2><div class="products" id="productList"></div></div>
 </section>
 
-<section id="products" class="panel">
-  <div class="container">
-    <h2>Place Your Order</h2>
-    <div class="card">
-      <label>Choose Product</label><select id="product"></select>
-      <label>Quantity</label><input id="quantity" type="number" min="1" step="1" value="1">
-      <label>Delivery Address</label><input id="address" placeholder="Complete delivery address">
-      <button class="primary" onclick="placeOrder()">Submit Order</button>
-      <div id="orderMessage" class="notice" style="display:none"></div>
-    </div>
-  </div>
-</section>
+<section id="products" class="panel"><div class="container"><h2>Place Your Order</h2>
+  <div class="card"><label>Choose Product</label><select id="product"></select>
+  <label>Quantity</label><input id="quantity" type="number" min="1" step="1" value="1">
+  <label>Delivery Address</label><textarea id="address" placeholder="Complete delivery address"></textarea>
+  <button class="primary" onclick="placeOrder()">Submit Order</button><div id="orderMessage" class="notice hidden"></div></div>
+</div></section>
 
-<section id="login" class="panel">
-  <div class="container auth card">
-    <h2>Customer Login</h2>
-    <form id="loginForm">
-      <label>Email</label><input id="email" type="email" autocomplete="email" required>
-      <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-      <button class="primary" id="loginButton">Login</button>\n      <button type="button" id="forgotPasswordButton">Forgot Password?</button>
-    </form>
-    <p>Don't have an account? <button type="button" onclick="show('signup')">Sign Up</button></p>
-    <div id="loginMessage" class="notice" style="display:none"></div>
-  </div>
-</section>
+<section id="login" class="panel"><div class="container auth card"><h2>Login</h2>
+  <form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="email" required>
+  <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+  <button class="primary" id="loginButton">Login</button><button type="button" id="forgotPasswordButton" class="secondary">Forgot Password?</button></form>
+  <p>Don't have an account? <button type="button" onclick="show('signup')">Sign Up</button></p><div id="loginMessage" class="notice hidden"></div>
+</div></section>
 
-<section id="signup" class="panel">
-  <div class="container auth card">
-    <h2>Customer Registration</h2>
-    <form id="signupForm">
-      <label>Full Name</label><input id="name" autocomplete="name" required maxlength="100">
-      <label>Mobile Number</label><input id="phone" type="tel" autocomplete="tel" required maxlength="30">
-      <label>Email</label><input id="newEmail" type="email" autocomplete="email" required>
-      <label>Password (at least 6 characters)</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="6">
-      <button class="primary" id="signupButton">Create Account</button>
-    </form>
-    <p>Already have an account? <button type="button" onclick="show('login')">Login</button></p>
-    <div id="signupMessage" class="notice" style="display:none"></div>
-  </div>
-</section>
+<section id="signup" class="panel"><div class="container auth card"><h2>Customer Registration</h2>
+  <form id="signupForm"><label>Full Name</label><input id="name" required maxlength="100">
+  <label>Mobile Number</label><input id="phone" type="tel" required maxlength="30">
+  <label>Email</label><input id="newEmail" type="email" required>
+  <label>Password (at least 6 characters)</label><input id="newPassword" type="password" required minlength="6">
+  <button class="primary" id="signupButton">Create Account</button></form>
+  <p>Already have an account? <button type="button" onclick="show('login')">Login</button></p><div id="signupMessage" class="notice hidden"></div>
+</div></section>
 
-<section id="customer" class="panel">
-  <div class="container">
-    <div class="card">
-      <h2>Welcome, <span id="customerName">Customer</span>!</h2>
-      <p id="customerEmail" class="muted"></p>
-      <button class="primary" onclick="show('products')">Order Water</button>
-      <button onclick="logout()">Logout</button>
-    </div>
-    <h3>My Orders</h3>
-    <div id="myOrders">Loading orders...</div>
-    <div id="customerMessage" class="notice" style="display:none"></div>
-  </div>
-</section>
+<section id="customer" class="panel"><div class="container">
+  <div class="card"><h2>Welcome, <span id="customerName">Customer</span>!</h2><p id="customerEmail" class="muted"></p>
+  <button class="primary" onclick="show('products')">Order Water</button></div>
+  <h3>My Orders</h3><div id="myOrders">Loading orders...</div><div id="customerMessage" class="notice hidden"></div>
+</div></section>
 
-<section id="store" class="panel">
-  <div class="container">
-    <h2>Store Dashboard</h2>
-    <div class="card">
-      <p>Store access is not enabled in this customer-only setup. Store accounts must be assigned securely by the project administrator.</p>
-    </div>
+<section id="store" class="panel"><div class="container">
+  <h2>Store Dashboard</h2><p class="muted">Manage incoming customer orders and product listings.</p>
+  <div class="grid"><div class="stat">All Orders<strong id="storeOrderCount">0</strong></div><div class="stat">Pending Orders<strong id="storePendingCount">0</strong></div></div>
+  <div class="card"><h3>Manage Products</h3>
+    <form id="productForm"><input type="hidden" id="editProductId">
+      <label>Product name</label><input id="productName" required maxlength="100" placeholder="e.g. 5 Gallon Water Refill">
+      <label>Price (₱)</label><input id="productPrice" type="number" min="0.01" step="0.01" required>
+      <label>Availability</label><select id="productAvailable"><option value="true">Available</option><option value="false">Unavailable</option></select>
+      <div class="row"><button class="primary" id="saveProductButton">Save Product</button><button type="button" class="secondary" onclick="resetProductForm()">Clear</button></div>
+    </form><div id="productMessage" class="notice hidden"></div>
   </div>
-</section>
+  <h3>Product List</h3><div id="storeProducts"></div>
+  <h3>Customer Orders</h3><div id="storeOrders">Loading...</div>
+</div></section>
 
-<section id="admin" class="panel">
-  <div class="container">
-    <h2>Admin Dashboard</h2>
-    <div class="card">
-      <p>Admin access is not enabled in this customer-only setup. Do not add an admin password in this HTML file. Admin permissions must be assigned through a trusted server using Firebase Admin SDK.</p>
-    </div>
+<section id="admin" class="panel"><div class="container">
+  <h2>Admin Dashboard</h2><p class="muted">Overview of AquaDrop activity. Assign staff roles securely in Firebase Console.</p>
+  <div class="grid">
+    <div class="stat">Total Orders<strong id="adminOrders">0</strong></div>
+    <div class="stat">Customers<strong id="adminCustomers">0</strong></div>
+    <div class="stat">Products<strong id="adminProducts">0</strong></div>
+    <div class="stat">Recorded Sales<strong id="adminSales">₱0.00</strong></div>
   </div>
-</section>
+  <h3>All Orders</h3><div id="adminOrderList">Loading...</div>
+  <h3>Registered Accounts</h3><div id="adminUserList">Loading...</div>
+</div></section>
 
 <footer>© 2026 AquaDrop Mineral Water Ordering</footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendPasswordResetEmail, updateProfile, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-import {
-  getFirestore, doc, setDoc, collection, addDoc, query, where,
-  getDocs, orderBy, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,updateProfile,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getFirestore,doc,setDoc,collection,addDoc,query,where,getDocs,serverTimestamp,updateDoc,deleteDoc,getDoc} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDvuIeuStgNVzdRWVfLN8_bpid0_1lxrq0",
-  authDomain: "aquadroppayapa.firebaseapp.com",
-  projectId: "aquadroppayapa",
-  storageBucket: "aquadroppayapa.firebasestorage.app",
-  messagingSenderId: "443707666909",
-  appId: "1:443707666909:web:d452cdf04f3a9e991c4634",
-  measurementId: "G-JM8LK7PZ65"
+const firebaseConfig={
+ apiKey:"AIzaSyDvuIeuStgNVzdRWVfLN8_bpid0_1lxrq0",
+ authDomain:"aquadroppayapa.firebaseapp.com",
+ projectId:"aquadroppayapa",
+ storageBucket:"aquadroppayapa.firebasestorage.app",
+ messagingSenderId:"443707666909",
+ appId:"1:443707666909:web:d452cdf04f3a9e991c4634",
+ measurementId:"G-JM8LK7PZ65"
 };
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const products = [
-  {id:"water5g", name:"5 Gallon Water Refill", price:35},
-  {id:"water1g", name:"1 Gallon Purified Water", price:25},
-  {id:"water350", name:"350ml Bottled Water", price:15}
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const defaultProducts=[
+ {id:"water5g",name:"5 Gallon Water Refill",price:35,available:true},
+ {id:"water1g",name:"1 Gallon Purified Water",price:25,available:true},
+ {id:"water350",name:"350ml Bottled Water",price:15,available:true}
 ];
-let currentUser = null;
-
-const $ = id => document.getElementById(id);
-function message(id, text, type="error") {
-  const el = $(id);
-  el.textContent = text;
-  el.className = "notice " + type;
-  el.style.display = "block";
+let currentUser=null,currentRole="guest",products=[...defaultProducts];
+const $=id=>document.getElementById(id);
+const money=n=>"₱"+(Number(n)||0).toFixed(2);
+function msg(id,text,type="error"){const e=$(id);e.textContent=text;e.className="notice "+type;e.classList.remove("hidden")}
+function clearMsg(id){if($(id)){$(id).textContent="";$(id).classList.add("hidden")}}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(id){
+ const allowed={store:["store","admin"],admin:["admin"]};
+ if(allowed[id]&&!allowed[id].includes(currentRole)){alert("Wala kang permission para buksan ang page na ito.");id=currentUser?"customer":"login"}
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0);
+ if(id==="customer"&&currentUser){$("customerName").textContent=currentUser.displayName||"Customer";$("customerEmail").textContent=currentUser.email||"";loadMyOrders()}
+ if(id==="store"&&currentRole==="store")loadStoreDashboard();
+ if(id==="admin"&&currentRole==="admin")loadAdminDashboard();
 }
-function clearMessage(id) {
-  const el = $(id);
-  if (el) { el.textContent = ""; el.style.display = "none"; }
+window.show=show;
+function startOrder(){if(!currentUser){show("login");msg("loginMessage","Please log in before placing an order.");return}show("products")}
+window.startOrder=startOrder;
+
+async function loadProducts(){
+ try{
+  const snap=await getDocs(collection(db,"products"));
+  if(!snap.empty)products=snap.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){console.warn("Using starter product list:",e)}
+ renderProducts();
 }
-function show(id) {
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  $(id).classList.add("active");
-  window.scrollTo(0,0);
-  if (id === "customer" && currentUser) {
-    $("customerName").textContent = currentUser.displayName || "Customer";
-    $("customerEmail").textContent = currentUser.email || "";
-    loadMyOrders();
-  }
+function renderProducts(){
+ const available=products.filter(p=>p.available!==false);
+ $("productList").innerHTML=available.map(p=>`<div class="card"><div class="product-icon">💧</div><h3>${esc(p.name)}</h3><p class="price">${money(p.price)}</p><button class="primary" data-order="${esc(p.id)}">Order Now</button></div>`).join("")||"<p>No products available right now.</p>";
+ $("product").innerHTML=available.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
+ document.querySelectorAll("[data-order]").forEach(b=>b.addEventListener("click",()=>{$("product").value=b.dataset.order;startOrder()}));
 }
-window.show = show;
-
-function renderProducts() {
-  $("productList").innerHTML = products.map(p => `
-    <div class="card">
-      <div class="product-icon">💧</div>
-      <h3>${p.name}</h3>
-      <p class="price">₱${p.price}</p>
-      <button class="primary" data-order="${p.id}">Order Now</button>
-    </div>`).join("");
-  $("product").innerHTML = products.map(p =>
-    `<option value="${p.id}">${p.name} - ₱${p.price}</option>`).join("");
-  document.querySelectorAll("[data-order]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      $("product").value = btn.dataset.order;
-      startOrder();
-    });
-  });
-}
-function startOrder() {
-  if (!currentUser) { show("login"); message("loginMessage","Please log in before placing an order."); return; }
-  show("products");
-}
-window.startOrder = startOrder;
-
-$("signupForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  clearMessage("signupMessage");
-
-  const name = $("name").value.trim();
-  const phone = $("phone").value.trim();
-  const email = $("newEmail").value.trim();
-  const password = $("newPassword").value;
-  if (!name || !phone) {
-    return message("signupMessage","Please enter your name and mobile number.");
-  }
-
-  const btn = $("signupButton");
-  btn.disabled = true;
-  btn.textContent = "Creating account...";
-
-  let createdUser = null;
-  try {
-    // First create the account in Firebase Authentication.
-    const credential = await createUserWithEmailAndPassword(auth, email, password);
-    createdUser = credential.user;
-    currentUser = createdUser;
-
-    // Update the Firebase Auth display name.
-    try {
-      await updateProfile(createdUser, { displayName: name });
-    } catch (profileError) {
-      console.error("Could not update Auth display name:", profileError);
-    }
-
-    // Save customer details separately in Firestore.
-    try {
-      await setDoc(doc(db, "users", createdUser.uid), {
-        uid: createdUser.uid,
-        name,
-        phone,
-        email,
-        role: "customer",
-        createdAt: serverTimestamp()
-      });
-      $("signupForm").reset();
-      message("signupMessage","Account created successfully and customer profile saved. You are now logged in.","success");
-    } catch (dbError) {
-      console.error("Auth account created, but Firestore profile save failed:", dbError);
-      $("signupForm").reset();
-      message("signupMessage",
-        "Your Firebase login account WAS created. You should now see " + email +
-        " in Firebase Authentication > Users. However, the customer profile could not be saved to Firestore. Error: " +
-        (dbError.code || dbError.message || "unknown Firestore error"),
-        "error");
-    }
-    show("customer");
-  } catch (error) {
-    console.error("AquaDrop registration error:", error);
-    message("signupMessage", friendlyError(error) +
-      "\\nError code: " + (error.code || "not provided") +
-      "\\nCheck Firebase Authentication > Sign-in method and make sure Email/Password is enabled.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Create Account";
-  }
+$("signupForm").addEventListener("submit",async e=>{
+ e.preventDefault();clearMsg("signupMessage");const name=$("name").value.trim(),phone=$("phone").value.trim(),email=$("newEmail").value.trim(),password=$("newPassword").value;
+ const b=$("signupButton");b.disabled=true;
+ try{
+  const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});
+  await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,name,phone,email,role:"customer",createdAt:serverTimestamp()});
+  $("signupForm").reset();msg("signupMessage","Account created successfully. You are now logged in.","success");show("customer");
+ }catch(err){msg("signupMessage",friendlyError(err)+" Error: "+(err.code||"unknown"))}
+ finally{b.disabled=false}
 });
-
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  clearMessage("loginMessage");
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const btn = $("loginButton");
-  btn.disabled = true; btn.textContent = "Logging in...";
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-    $("loginForm").reset();
-    show("customer");
-  } catch (error) {
-    console.error("AquaDrop login error:", error);
-    message("loginMessage", friendlyError(error));
-  } finally {
-    btn.disabled = false; btn.textContent = "Login";
-  }
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();clearMsg("loginMessage");const b=$("loginButton");b.disabled=true;
+ try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginForm").reset()}
+ catch(err){msg("loginMessage",friendlyError(err))}
+ finally{b.disabled=false}
 });
-
-$("forgotPasswordButton")?.addEventListener("click", async () => {
-  clearMessage("loginMessage");
-  const email = $("email").value.trim();
-  if (!email) {
-    message("loginMessage", "Ilagay muna ang email address mo, pagkatapos pindutin ang Forgot Password.");
-    $("email").focus();
-    return;
-  }
-  const btn = $("forgotPasswordButton");
-  btn.disabled = true;
-  try {
-    await sendPasswordResetEmail(auth, email);
-    message("loginMessage", "Nagpadala ang Firebase ng password reset link sa " + email + ". Tingnan ang Inbox at Spam/Junk folder.", "success");
-  } catch (error) {
-    console.error("AquaDrop password reset error:", error);
-    message("loginMessage", friendlyError(error));
-  } finally {
-    btn.disabled = false;
-  }
+$("forgotPasswordButton").addEventListener("click",async()=>{
+ const email=$("email").value.trim();if(!email){msg("loginMessage","Ilagay muna ang email address.");$("email").focus();return}
+ try{await sendPasswordResetEmail(auth,email);msg("loginMessage","Password reset link sent. Check your Inbox/Spam.","success")}
+ catch(err){msg("loginMessage",friendlyError(err))}
 });
-
-function friendlyError(error) {
-  const code = error?.code || "";
-  const map = {
-    "auth/email-already-in-use":"This email is already registered. Please log in instead.",
-    "auth/invalid-email":"Please enter a valid email address.",
-    "auth/weak-password":"Password must contain at least 6 characters.",
-    "auth/user-not-found":"No account found for this email. Please sign up first.",
-    "auth/wrong-password":"Incorrect password. Please try again.",
-    "auth/invalid-credential":"Incorrect email or password, or the account does not exist.",
-    "auth/too-many-requests":"Too many attempts. Please wait and try again.",
-    "auth/network-request-failed":"Network error. Check your internet connection.",
-    "auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication.",
-    "auth/user-not-found":"Walang account na tumutugma sa email na ito.",
-    "auth/invalid-continue-uri":"Hindi valid ang password reset URL. Suriin ang Firebase authorized domains.",
-    "permission-denied":"Firestore denied access. Check your Firestore security rules.",
-    "unavailable":"Firebase is temporarily unavailable. Please try again."
-  };
-  return map[code] || `Something went wrong (${code || "unknown error"}). Check the browser console or Firebase settings.`;
+function friendlyError(e){const m={"auth/email-already-in-use":"Email is already registered.","auth/invalid-email":"Invalid email address.","auth/weak-password":"Password must be at least 6 characters.","auth/invalid-credential":"Incorrect email/password or account does not exist.","auth/too-many-requests":"Too many attempts. Try again later.","auth/network-request-failed":"Check your internet connection.","permission-denied":"Access denied by Firestore rules. Check your security rules.","unavailable":"Firebase temporarily unavailable."};return m[e?.code]||`${e?.message||"Something went wrong"} (${e?.code||"unknown"})`}
+async function placeOrder(){
+ if(!currentUser){show("login");return}
+ const p=products.find(x=>x.id===$("product").value),quantity=Number($("quantity").value),address=$("address").value.trim();
+ if(!p||p.available===false||!Number.isInteger(quantity)||quantity<1||!address){msg("orderMessage","Enter a valid product, quantity, and delivery address.");return}
+ try{
+  await addDoc(collection(db,"orders"),{customerId:currentUser.uid,customerName:currentUser.displayName||"",customerEmail:currentUser.email||"",productId:p.id,product:p.name,quantity,unitPrice:Number(p.price),total:Number(p.price)*quantity,address,status:"Pending",createdAt:serverTimestamp()});
+  $("address").value="";$("quantity").value="1";msg("orderMessage","Order submitted successfully!","success");show("customer");
+ }catch(e){msg("orderMessage",friendlyError(e))}
 }
-
-async function placeOrder() {
-  if (!currentUser) { show("login"); return; }
-  const p = products.find(x => x.id === $("product").value);
-  const quantity = Number($("quantity").value);
-  const address = $("address").value.trim();
-  if (!p || !Number.isInteger(quantity) || quantity < 1 || !address) {
-    return message("orderMessage","Please enter a valid quantity and complete delivery address.");
-  }
-  try {
-    await addDoc(collection(db, "orders"), {
-      customerId: currentUser.uid,
-      customerName: currentUser.displayName || "",
-      customerEmail: currentUser.email || "",
-      productId: p.id,
-      product: p.name,
-      quantity,
-      unitPrice: p.price,
-      total: p.price * quantity,
-      address,
-      status: "Pending",
-      createdAt: serverTimestamp()
-    });
-    $("address").value = "";
-    $("quantity").value = "1";
-    message("orderMessage","Order submitted successfully!","success");
-    show("customer");
-  } catch (error) {
-    console.error("AquaDrop order error:", error);
-    message("orderMessage",friendlyError(error));
-  }
+window.placeOrder=placeOrder;
+async function loadMyOrders(){
+ $("myOrders").textContent="Loading...";
+ try{const snap=await getDocs(query(collection(db,"orders"),where("customerId","==",currentUser.uid)));
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ $("myOrders").innerHTML=rows.length?rows.map(o=>`<div class="card"><h3>${esc(o.product)}</h3><p>Quantity: ${Number(o.quantity)||0}</p><p>Total: ${money(o.total)}</p><p>Status: <span class="badge">${esc(o.status||"Pending")}</span></p><p class="muted">${esc(o.address)}</p></div>`).join(""):"No orders yet.";
+ }catch(e){$("myOrders").textContent=friendlyError(e)}
 }
-window.placeOrder = placeOrder;
-
-async function loadMyOrders() {
-  if (!currentUser) return;
-  $("myOrders").textContent = "Loading orders...";
-  try {
-    const q = query(collection(db,"orders"), where("customerId","==",currentUser.uid));
-    const snapshot = await getDocs(q);
-    if (snapshot.empty) {
-      $("myOrders").textContent = "No orders yet.";
-      return;
-    }
-    const rows = snapshot.docs.map(d => ({id:d.id,...d.data()}));
-    rows.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    $("myOrders").innerHTML = rows.map(o => `
-      <div class="card">
-        <h3>${escapeHtml(o.product || "Water order")}</h3>
-        <p>Quantity: ${Number(o.quantity) || 0}</p>
-        <p>Total: ₱${Number(o.total) || 0}</p>
-        <p>Status: <span class="badge">${escapeHtml(o.status || "Pending")}</span></p>
-        <p class="muted">${escapeHtml(o.address || "")}</p>
-      </div>`).join("");
-  } catch (error) {
-    console.error("AquaDrop load orders error:", error);
-    $("myOrders").textContent = friendlyError(error);
-  }
+async function loadAllOrders(target){
+ $(target).textContent="Loading...";
+ try{const snap=await getDocs(collection(db,"orders"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ if(target==="storeOrders"){$("storeOrderCount").textContent=rows.length;$("storePendingCount").textContent=rows.filter(o=>o.status==="Pending").length}
+ $(target).innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th><th>Address</th><th>Status</th><th>Update</th></tr></thead><tbody>${rows.map(o=>`<tr><td class="small">${esc(o.id.slice(0,8))}</td><td>${esc(o.customerName)}<br><span class="small">${esc(o.customerEmail)}</span></td><td>${esc(o.product)}</td><td>${Number(o.quantity)||0}</td><td>${money(o.total)}</td><td>${esc(o.address)}</td><td>${esc(o.status||"Pending")}</td><td><select data-status="${esc(o.id)}"><option ${o.status==="Pending"?"selected":""}>Pending</option><option ${o.status==="Confirmed"?"selected":""}>Confirmed</option><option ${o.status==="Preparing"?"selected":""}>Preparing</option><option ${o.status==="Out for Delivery"?"selected":""}>Out for Delivery</option><option ${o.status==="Delivered"?"selected":""}>Delivered</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select><button class="primary small" data-update="${esc(o.id)}">Save</button></td></tr>`).join("")}</tbody></table></div>`:"No orders found.";
+ document.querySelectorAll("[data-update]").forEach(b=>b.addEventListener("click",()=>updateOrderStatus(b.dataset.update)));
+ }catch(e){$(target).textContent=friendlyError(e)}
 }
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function updateOrderStatus(id){
+ const status=document.querySelector(`[data-status="${CSS.escape(id)}"]`)?.value;if(!status)return;
+ try{await updateDoc(doc(db,"orders",id),{status,updatedAt:serverTimestamp()});alert("Order status updated.");if(currentRole==="store")loadStoreDashboard();else loadAdminDashboard()}
+ catch(e){alert(friendlyError(e))}
 }
-
-async function logout() {
-  try { await signOut(auth); show("home"); }
-  catch (error) { alert(friendlyError(error)); }
+async function loadStoreProducts(){
+ try{const snap=await getDocs(collection(db,"products"));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ $("storeProducts").innerHTML=rows.length?rows.map(p=>`<div class="card row"><div style="flex:1"><b>${esc(p.name)}</b><br>${money(p.price)} · ${p.available===false?"Unavailable":"Available"}</div><button class="secondary" data-edit="${esc(p.id)}">Edit</button><button class="danger" data-delete="${esc(p.id)}">Delete</button></div>`).join(""):"No products saved in Firestore yet. Add a product above.";
+ document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProduct(b.dataset.edit)));
+ document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeProduct(b.dataset.delete)));
+ }catch(e){$("storeProducts").textContent=friendlyError(e)}
 }
-window.logout = logout;
-
-onAuthStateChanged(auth, user => {
-  currentUser = user;
-  $("loginNav").style.display = user ? "none" : "inline-block";
-  $("signupNav").style.display = user ? "none" : "inline-block";
-  $("accountNav").style.display = user ? "inline-block" : "none";
-  $("logoutNav").style.display = user ? "inline-block" : "none";
-  if (user && $("customer").classList.contains("active")) show("customer");
+async function loadStoreDashboard(){await Promise.all([loadAllOrders("storeOrders"),loadStoreProducts()])}
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("editProductId").value,name=$("productName").value.trim(),price=Number($("productPrice").value),available=$("productAvailable").value==="true";
+ if(!name||!Number.isFinite(price)||price<=0){msg("productMessage","Enter a valid product name and price.");return}
+ try{const data={name,price,available,updatedAt:serverTimestamp()};if(id)await updateDoc(doc(db,"products",id),data);else await addDoc(collection(db,"products"),{...data,createdAt:serverTimestamp()});
+ resetProductForm();msg("productMessage","Product saved successfully.","success");await loadProducts();await loadStoreProducts()
+ }catch(e){msg("productMessage",friendlyError(e))}
 });
-
-renderProducts();
+function resetProductForm(){$("productForm").reset();$("editProductId").value="";$("saveProductButton").textContent="Save Product"}
+window.resetProductForm=resetProductForm;
+async function editProduct(id){try{const s=await getDoc(doc(db,"products",id));if(!s.exists())return;const p=s.data();$("editProductId").value=id;$("productName").value=p.name;$("productPrice").value=p.price;$("productAvailable").value=String(p.available!==false);$("saveProductButton").textContent="Update Product";window.scrollTo(0,0)}catch(e){alert(friendlyError(e))}}
+async function removeProduct(id){if(!confirm("Delete this product?"))return;try{await deleteDoc(doc(db,"products",id));await loadProducts();await loadStoreProducts()}catch(e){alert(friendlyError(e))}}
+async function loadAdminDashboard(){
+ try{
+  const [orders,users,prods]=await Promise.all([getDocs(collection(db,"orders")),getDocs(collection(db,"users")),getDocs(collection(db,"products"))]);
+  const total=orders.docs.reduce((s,d)=>s+(Number(d.data().total)||0),0);
+  $("adminOrders").textContent=orders.size;$("adminCustomers").textContent=users.docs.filter(d=>d.data().role==="customer").length;$("adminProducts").textContent=prods.size;$("adminSales").textContent=money(total);
+  $("adminUserList").innerHTML=users.empty?"No accounts found.":`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead><tbody>${users.docs.map(d=>{const u=d.data();return `<tr><td>${esc(u.name||"")}</td><td>${esc(u.email||"")}</td><td>${esc(u.phone||"")}</td><td>${esc(u.role||"customer")}</td></tr>`}).join("")}</tbody></table></div>`;
+  await loadAllOrders("adminOrderList");
+ }catch(e){$("adminUserList").textContent=friendlyError(e);$("adminOrderList").textContent=friendlyError(e)}
+}
+async function logout(){await signOut(auth);show("home")}
+window.logout=logout;
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;currentRole="guest";
+ if(user){
+  try{const s=await getDoc(doc(db,"users",user.uid));currentRole=s.exists()?(s.data().role||"customer"):"customer"}
+  catch(e){console.error("Role lookup failed",e);currentRole="customer"}
+ }
+ $("loginNav").classList.toggle("hidden",!!user);$("signupNav").classList.toggle("hidden",!!user);
+ $("accountNav").classList.toggle("hidden",!user);$("logoutNav").classList.toggle("hidden",!user);
+ $("storeNav").classList.toggle("hidden",!(currentRole==="store"||currentRole==="admin"));
+ $("adminNav").classList.toggle("hidden",currentRole!=="admin");
+ if(user){if($("customer").classList.contains("active"))show("customer")}
+ else{document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$("home").classList.add("active")}
+});
+loadProducts();
 </script>
 </body>
 </html>
