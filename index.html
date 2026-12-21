@@ -47,6 +47,7 @@ footer{background:#075985;color:white;text-align:center;padding:25px;margin-top:
     <button id="signupNav" onclick="show('signup')">Sign Up</button>
     <button id="accountNav" style="display:none" onclick="show('customer')">My Account</button>
     <button id="storeNav" style="display:none" onclick="show('store')">Store Dashboard</button>
+    <button id="adminNav" style="display:none" onclick="show('admin')">Admin Dashboard</button>
     <button id="logoutNav" style="display:none" onclick="logout()">Logout</button>
   </nav>
 </header>
@@ -136,9 +137,24 @@ footer{background:#075985;color:white;text-align:center;padding:25px;margin-top:
 
 <section id="admin" class="panel">
   <div class="container">
-    <h2>Admin Dashboard</h2>
+    <h2>Admin Dashboard – Products & Prices</h2>
+    <p class="muted">Dito maaaring magdagdag, mag-edit ng pangalan at presyo, at mag-delete ng produkto.</p>
     <div class="card">
-      <p>Admin access must be assigned securely by the project administrator. This page is not part of Store order processing.</p>
+      <h3 id="productFormTitle">Add New Product</h3>
+      <form id="adminProductForm">
+        <label>Product Name</label><input id="adminProductName" required maxlength="100" placeholder="e.g. 5 Gallon Water Refill">
+        <label>Price (₱)</label><input id="adminProductPrice" type="number" min="0.01" step="0.01" required placeholder="35">
+        <div class="row">
+          <button class="primary" id="saveProductButton">Add Product</button>
+          <button type="button" id="cancelEditButton" style="display:none" onclick="cancelProductEdit()">Cancel Edit</button>
+        </div>
+      </form>
+      <div id="adminMessage" class="notice" style="display:none"></div>
+    </div>
+    <div class="card">
+      <div class="row"><h3>Manage Products</h3><button type="button" onclick="seedStarterProducts()">Load Starter Products</button></div>
+      <p class="muted">Pindutin ang Edit para baguhin ang pangalan o presyo. Ang Delete ay permanenteng mag-aalis ng produkto sa listahan.</p>
+      <div id="adminProductList">Loading products...</div>
     </div>
   </div>
 </section>
@@ -153,7 +169,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, collection, addDoc, query, where,
-  getDocs, serverTimestamp, getDoc, onSnapshot, updateDoc
+  getDocs, serverTimestamp, getDoc, onSnapshot, updateDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -170,7 +186,8 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const products = [
+let products = [];
+const starterProducts = [
   {id:"water5g", name:"5 Gallon Water Refill", price:35},
   {id:"water1g", name:"1 Gallon Purified Water", price:25},
   {id:"water350", name:"350ml Bottled Water", price:15}
@@ -179,6 +196,8 @@ const ORDER_STATUSES = ["Pending","Confirmed","Preparing","Out for Delivery","De
 let currentUser = null;
 let currentRole = "guest";
 let stopStoreListener = null;
+let stopProductsListener = null;
+let editingProductId = null;
 
 const $ = id => document.getElementById(id);
 function message(id, text, type="error") {
@@ -193,9 +212,10 @@ function clearMessage(id) {
 }
 function show(id) {
   if (id === "store" && currentRole !== "store" && currentRole !== "admin") {
-    show("home");
-    alert("Store access is for authorized Store accounts only.");
-    return;
+    show("home"); alert("Store access is for authorized Store accounts only."); return;
+  }
+  if (id === "admin" && currentRole !== "admin") {
+    show("home"); alert("Admin access only."); return;
   }
   document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
   $(id).classList.add("active");
@@ -206,6 +226,7 @@ function show(id) {
     loadMyOrders();
   }
   if (id === "store" && currentUser) loadStoreOrders();
+  if (id === "admin" && currentUser && currentRole === "admin") renderAdminProducts();
 }
 window.show = show;
 
@@ -226,6 +247,76 @@ function renderProducts() {
     });
   });
 }
+function renderAdminProducts() {
+  if (currentRole !== "admin") return;
+  const list = $("adminProductList");
+  if (!products.length) { list.textContent = "Wala pang products sa Firestore. Pindutin ang Load Starter Products o magdagdag ng produkto."; return; }
+  list.innerHTML = products.map(p => `<div class="card">
+    <h3>${escapeHtml(p.name)}</h3><p class="price">₱${Number(p.price).toFixed(2)}</p>
+    <div class="row"><button type="button" class="primary" data-edit-product="${escapeHtml(p.id)}">Edit</button><button type="button" data-delete-product="${escapeHtml(p.id)}">Delete</button></div>
+  </div>`).join("");
+  list.querySelectorAll("[data-edit-product]").forEach(b => b.addEventListener("click", () => editProduct(b.dataset.editProduct)));
+  list.querySelectorAll("[data-delete-product]").forEach(b => b.addEventListener("click", () => removeProduct(b.dataset.deleteProduct)));
+}
+function editProduct(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  editingProductId = id;
+  $("adminProductName").value = p.name;
+  $("adminProductPrice").value = p.price;
+  $("productFormTitle").textContent = "Edit Product";
+  $("saveProductButton").textContent = "Save Changes";
+  $("cancelEditButton").style.display = "inline-block";
+  window.scrollTo(0,0);
+}
+window.cancelProductEdit = function() {
+  editingProductId = null; $("adminProductForm").reset();
+  $("productFormTitle").textContent = "Add New Product";
+  $("saveProductButton").textContent = "Add Product";
+  $("cancelEditButton").style.display = "none";
+};
+$("adminProductForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!currentUser || currentRole !== "admin") return message("adminMessage","Admin access only.");
+  const name = $("adminProductName").value.trim();
+  const price = Number($("adminProductPrice").value);
+  if (!name || !Number.isFinite(price) || price <= 0) return message("adminMessage","Maglagay ng valid na pangalan at presyong higit sa zero.");
+  const btn = $("saveProductButton"); btn.disabled = true;
+  const wasEditing = !!editingProductId;
+  try {
+    if (editingProductId) await updateDoc(doc(db,"products",editingProductId), {name, price, updatedAt:serverTimestamp()});
+    else await addDoc(collection(db,"products"), {name, price, createdAt:serverTimestamp()});
+    window.cancelProductEdit();
+    message("adminMessage", wasEditing ? "Na-update ang produkto." : "Nadagdag ang produkto.", "success");
+  } catch (error) { console.error(error); message("adminMessage",friendlyError(error)); }
+  finally { btn.disabled = false; }
+});
+async function removeProduct(id) {
+  if (!currentUser || currentRole !== "admin") return message("adminMessage","Admin access only.");
+  const p = products.find(x => x.id === id); if (!p || !confirm(`Delete ${p.name}?`)) return;
+  try { await deleteDoc(doc(db,"products",id)); message("adminMessage","Na-delete ang produkto.","success"); }
+  catch (error) { console.error(error); message("adminMessage",friendlyError(error)); }
+}
+async function seedStarterProducts() {
+  if (!currentUser || currentRole !== "admin") return message("adminMessage","Admin access only.");
+  if (products.length && !confirm("May products na sa listahan. Idadagdag ang starter products at maaaring magkaroon ng duplicate. Ituloy?")) return;
+  try {
+    for (const p of starterProducts) {
+      const exists = products.some(x => x.id === p.id || x.name.toLowerCase() === p.name.toLowerCase());
+      if (!exists) await setDoc(doc(db,"products",p.id), {name:p.name, price:p.price, createdAt:serverTimestamp()});
+    }
+    message("adminMessage","Starter products processed.","success");
+  } catch (error) { console.error(error); message("adminMessage",friendlyError(error)); }
+}
+window.seedStarterProducts = seedStarterProducts;
+function listenToProducts() {
+  if (stopProductsListener) stopProductsListener();
+  stopProductsListener = onSnapshot(collection(db,"products"), snapshot => {
+    products = snapshot.docs.map(d => ({id:d.id,...d.data()})).filter(p => p.active !== false && typeof p.name === "string" && Number.isFinite(Number(p.price)));
+    renderProducts();
+    if ($("admin").classList.contains("active")) renderAdminProducts();
+  }, error => { console.error("Products listener error:",error); });
+}
+
 function startOrder() {
   if (!currentUser) { show("login"); message("loginMessage","Please log in before placing an order."); return; }
   show("products");
@@ -472,17 +563,19 @@ onAuthStateChanged(auth, async user => {
   $("signupNav").style.display = signedIn ? "none" : "inline-block";
   $("accountNav").style.display = signedIn ? "inline-block" : "none";
   $("storeNav").style.display = (currentRole === "store" || currentRole === "admin") ? "inline-block" : "none";
+  $("adminNav").style.display = currentRole === "admin" ? "inline-block" : "none";
   $("logoutNav").style.display = signedIn ? "inline-block" : "none";
 
   if (user) {
-    if (currentRole === "store" || currentRole === "admin") show("store");
+    if (currentRole === "admin") show("admin");
+    else if (currentRole === "store") show("store");
     else if ($("customer").classList.contains("active") || $("login").classList.contains("active")) show("customer");
   } else if ($("customer").classList.contains("active") || $("store").classList.contains("active")) {
     show("home");
   }
 });
 
-renderProducts();
+listenToProducts();
 </script>
 </body>
 </html>
