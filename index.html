@@ -76,7 +76,7 @@ footer{background:#075985;color:white;text-align:center;padding:25px;margin-top:
     <form id="loginForm">
       <label>Email</label><input id="email" type="email" autocomplete="email" required>
       <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
-      <button class="primary" id="loginButton">Login</button>
+      <button class="primary" id="loginButton">Login</button>\n      <button type="button" id="forgotPasswordButton">Forgot Password?</button>
     </form>
     <p>Don't have an account? <button type="button" onclick="show('signup')">Sign Up</button></p>
     <div id="loginMessage" class="notice" style="display:none"></div>
@@ -136,7 +136,7 @@ footer{background:#075985;color:white;text-align:center;padding:25px;margin-top:
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  updateProfile, onAuthStateChanged, signOut
+  sendPasswordResetEmail, updateProfile, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, collection, addDoc, query, where,
@@ -292,6 +292,27 @@ $("loginForm").addEventListener("submit", async e => {
   }
 });
 
+$("forgotPasswordButton")?.addEventListener("click", async () => {
+  clearMessage("loginMessage");
+  const email = $("email").value.trim();
+  if (!email) {
+    message("loginMessage", "Ilagay muna ang email address mo, pagkatapos pindutin ang Forgot Password.");
+    $("email").focus();
+    return;
+  }
+  const btn = $("forgotPasswordButton");
+  btn.disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    message("loginMessage", "Nagpadala ang Firebase ng password reset link sa " + email + ". Tingnan ang Inbox at Spam/Junk folder.", "success");
+  } catch (error) {
+    console.error("AquaDrop password reset error:", error);
+    message("loginMessage", friendlyError(error));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 function friendlyError(error) {
   const code = error?.code || "";
   const map = {
@@ -304,6 +325,8 @@ function friendlyError(error) {
     "auth/too-many-requests":"Too many attempts. Please wait and try again.",
     "auth/network-request-failed":"Network error. Check your internet connection.",
     "auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication.",
+    "auth/user-not-found":"Walang account na tumutugma sa email na ito.",
+    "auth/invalid-continue-uri":"Hindi valid ang password reset URL. Suriin ang Firebase authorized domains.",
     "permission-denied":"Firestore denied access. Check your Firestore security rules.",
     "unavailable":"Firebase is temporarily unavailable. Please try again."
   };
