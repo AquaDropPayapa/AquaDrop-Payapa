@@ -323,10 +323,18 @@ async function placeOrder() {
     return message("orderMessage","Please enter a valid quantity and complete delivery address.");
   }
   try {
+    const customerProfile = await getDoc(doc(db, "users", currentUser.uid));
+    const customerPhone = customerProfile.exists()
+      ? (customerProfile.data().phone || "")
+      : "";
+    if (!customerPhone) {
+      return message("orderMessage","Walang contact number sa account. Mag-sign up ulit gamit ang contact number o ipa-update ito sa administrator.");
+    }
     await addDoc(collection(db, "orders"), {
       customerId: currentUser.uid,
       customerName: currentUser.displayName || "",
       customerEmail: currentUser.email || "",
+      customerPhone,
       productId: p.id, product: p.name, quantity,
       unitPrice: p.price, total: p.price * quantity,
       address, status: "Pending", createdAt: serverTimestamp()
@@ -387,6 +395,7 @@ function loadStoreOrders() {
         <h3>${escapeHtml(o.product || "Water order")}</h3>
         <p><strong>Customer:</strong> ${escapeHtml(o.customerName || "Customer")}</p>
         <p><strong>Email:</strong> ${escapeHtml(o.customerEmail || "")}</p>
+        <p><strong>Contact Number:</strong> ${escapeHtml(o.customerPhone || "Not provided")}</p>
         <p><strong>Quantity:</strong> ${Number(o.quantity) || 0}</p>
         <p><strong>Total:</strong> ₱${Number(o.total) || 0}</p>
         <p><strong>Delivery Address:</strong> ${escapeHtml(o.address || "")}</p>
